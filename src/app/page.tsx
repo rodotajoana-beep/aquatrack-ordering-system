@@ -6,18 +6,12 @@ export default async function Home() {
   const profile = await getProfile();
   if (profile) redirect(ROLE_HOME[profile.role]);
 
+  // Logged in but no profile row found (the proxy already sends logged-out users to /login)
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="text-xl font-bold text-red-700">Profile not found</h1>
-        <p className="my-4 text-sm text-slate-600">
-          Your account has no profile yet. Make sure the SQL script was run in
-          Supabase, then sign up with a new account.
-        </p>
-        <div className="inline-block rounded-lg bg-sky-700">
-          <LogoutButton />
-        </div>
-      </div>
+    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
+      <h1 className="text-xl font-bold">We could not load your profile</h1>
+      <p className="text-muted">Please log out and log in again. If this keeps happening, contact the station.</p>
+      <LogoutButton />
     </main>
   );
 }

@@ -1,19 +1,11 @@
-import NavBar from "@/components/NavBar";
 import { requireRole } from "@/lib/auth";
 
 export default async function StaffPage() {
   const profile = await requireRole(["staff"]);
-
   return (
-    <>
-      <NavBar profile={profile} />
-      <main className="mx-auto max-w-4xl p-6">
-        <h1 className="text-2xl font-bold">Staff dashboard</h1>
-        <p className="mt-2 text-slate-600">
-          Order management, product and stock management, delivery assignment,
-          and the sales summary will be added here.
-        </p>
-      </main>
-    </>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <h1 className="animate-rise text-2xl font-bold sm:text-3xl">Welcome, {profile.full_name}</h1>
+      <p className="mt-1 text-muted">Incoming orders will appear here.</p>
+    </div>
   );
 }

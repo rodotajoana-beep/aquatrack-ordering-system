@@ -1,1 +1,63 @@
 @import "tailwindcss";
+
+@theme {
+    --color-navy: #0b2a4a;
+    --color-ocean: #0e7490;
+    --color-ocean-dark: #155e75;
+    --color-aqua: #22d3ee;
+    --color-mist: #f3f7fa;
+    --color-line: #dce6ee;
+    --color-ink: #0f2233;
+    --color-muted: #526477;
+    --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+}
+
+@keyframes wave {
+    to {
+        transform: translateX(-600px);
+    }
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+.animate-wave {
+    animation: wave 9s linear infinite;
+}
+
+.animate-wave-slow {
+    animation: wave 14s linear infinite reverse;
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+.animate-rise {
+    animation: rise 0.6s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
