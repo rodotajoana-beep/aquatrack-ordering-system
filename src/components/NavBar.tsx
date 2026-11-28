@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Droplets, Menu, ReceiptText, ShoppingCart, Truck, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, Droplets, Menu, ReceiptText, Truck, X, type LucideIcon } from "lucide-react";
 import LogoutButton from "./LogoutButton";
+import type { Role } from "@/lib/auth";
 
-type Role = "customer" | "staff" | "delivery";
-
-// Add a link here each time a new page is built.
+// Add a link here each time a new page is built. The first link of each role is its home page.
 const LINKS: Record<Role, { href: string; label: string; icon: LucideIcon }[]> = {
   customer: [
     { href: "/customer", label: "Products", icon: Droplets },
-    { href: "/customer/order", label: "My order", icon: ShoppingCart },
+    { href: "/customer/orders", label: "My orders", icon: ClipboardList },
   ],
   staff: [{ href: "/staff", label: "Orders", icon: ReceiptText }],
   delivery: [{ href: "/delivery", label: "My deliveries", icon: Truck }],
@@ -34,6 +33,10 @@ export default function NavBar({
   const links = LINKS[role];
   const initials = fullName.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
+  // Home link: exact match only. Other links also stay active on their sub-pages.
+  const isActive = (href: string) =>
+    href === links[0].href ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <header className="sticky top-0 z-40 bg-navy text-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
@@ -43,7 +46,7 @@ export default function NavBar({
 
         <nav aria-label="Main" className="ml-4 hidden self-stretch gap-6 md:flex">
           {links.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+            const active = isActive(href);
             return (
               <Link
                 key={href}
@@ -90,7 +93,7 @@ export default function NavBar({
                 href={href}
                 onClick={() => setOpen(false)}
                 className={`flex min-h-11 items-center gap-3 rounded-lg px-3 ${
-                  pathname === href ? "bg-white/10 text-white" : "text-[#b8cce0]"
+                  isActive(href) ? "bg-white/10 text-white" : "text-[#b8cce0]"
                 }`}
               >
                 <Icon size={18} aria-hidden /> {label}

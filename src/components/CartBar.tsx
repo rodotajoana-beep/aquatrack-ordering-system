@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { peso } from "@/lib/format";
 
 export default function CartBar() {
   const { itemCount, subtotal } = useCart();
-  if (itemCount === 0) return null;
+  const pathname = usePathname();
+  if (itemCount === 0 || pathname.startsWith("/customer/checkout")) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 p-3 sm:p-4">
@@ -22,8 +24,8 @@ export default function CartBar() {
             <p className="font-bold">{peso(subtotal)}</p>
           </div>
         </div>
-        <Link href="/customer/order" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-aqua px-4 font-semibold text-navy transition hover:bg-white">
-          View order <ArrowRight size={16} aria-hidden />
+        <Link href="/customer/checkout" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-aqua px-4 font-semibold text-navy transition hover:bg-white">
+          Checkout <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
     </div>
