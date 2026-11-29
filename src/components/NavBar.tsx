@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ClipboardList, Droplets, Menu, ReceiptText, Truck, X, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardList, Droplets, Menu, MessagesSquare, Package, ReceiptText, TrendingUp, Truck, X, type LucideIcon } from "lucide-react";
 import LogoutButton from "./LogoutButton";
 import type { Role } from "@/lib/auth";
 
@@ -13,7 +13,13 @@ const LINKS: Record<Role, { href: string; label: string; icon: LucideIcon }[]> =
     { href: "/customer", label: "Products", icon: Droplets },
     { href: "/customer/orders", label: "My orders", icon: ClipboardList },
   ],
-  staff: [{ href: "/staff", label: "Orders", icon: ReceiptText }],
+  staff: [
+    { href: "/staff", label: "Orders", icon: ReceiptText },
+    { href: "/staff/inventory", label: "Inventory", icon: Package },
+    { href: "/staff/faq", label: "FAQ", icon: BookOpen },
+    { href: "/staff/chat-logs", label: "Chat logs", icon: MessagesSquare },
+    { href: "/staff/sales", label: "Sales", icon: TrendingUp },
+  ],
   delivery: [{ href: "/delivery", label: "My deliveries", icon: Truck }],
 };
 
@@ -33,9 +39,11 @@ export default function NavBar({
   const links = LINKS[role];
   const initials = fullName.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 
-  // Home link: exact match only. Other links also stay active on their sub-pages.
-  const isActive = (href: string) =>
-    href === links[0].href ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    if (href !== links[0].href) return pathname === href || pathname.startsWith(`${href}/`);
+    // Home link: exact match; for staff and delivery it also covers their order detail pages.
+    return pathname === href || (role !== "customer" && pathname.startsWith(`${href}/orders/`));
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-white">
@@ -44,7 +52,7 @@ export default function NavBar({
           <Droplets className="text-aqua" aria-hidden /> AquaTrack
         </Link>
 
-        <nav aria-label="Main" className="ml-4 hidden self-stretch gap-6 md:flex">
+        <nav aria-label="Main" className="ml-4 hidden self-stretch gap-4 lg:gap-6 md:flex">
           {links.map(({ href, label, icon: Icon }) => {
             const active = isActive(href);
             return (
