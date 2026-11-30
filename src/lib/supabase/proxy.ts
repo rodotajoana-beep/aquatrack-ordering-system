@@ -31,6 +31,10 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isAuthPage = path.startsWith("/login") || path.startsWith("/signup");
+  const isApi = path.startsWith("/api/");
+
+  // API routes check the user themselves and answer 401, so they are not redirected to the login page.
+  if (!user && isApi) return response;
 
   if (!user && !isAuthPage) {
     const url = request.nextUrl.clone();
