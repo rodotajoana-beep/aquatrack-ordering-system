@@ -5,7 +5,8 @@ import PageHeader from "@/components/PageHeader";
 import Notice from "@/components/Notice";
 import StatusBadge from "@/components/StatusBadge";
 import OrderProgress from "@/components/OrderProgress";
-import { STATUS_LABEL, type OrderStatus, type OrderType } from "@/lib/orders";
+import CancelOrderButton from "@/components/CancelOrderButton";
+import { nextActions, STATUS_LABEL, type OrderStatus, type OrderType } from "@/lib/orders";
 import {
   formatDate,
   formatDateTime,
@@ -90,6 +91,11 @@ export default async function CustomerOrderDetailPage({
   const subtotal = items.reduce((sum, it) => sum + Number(it.unit_price) * it.quantity, 0);
   const isDelivery = order.order_type === "delivery";
 
+  // Only decides whether to show the button. The database decides if the cancel is allowed.
+  const canCancel = nextActions(order.status, order.order_type, "customer").some(
+    (t) => t.to === "cancelled",
+  );
+
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-10 sm:px-6">
       <PageHeader
@@ -115,6 +121,20 @@ export default async function CustomerOrderDetailPage({
         <section className={CARD}>
           <h2 className="mb-4 font-semibold text-ink">Progress</h2>
           <OrderProgress orderType={order.order_type} status={order.status} />
+        </section>
+      )}
+
+      
+      {canCancel && (
+        <section className={CARD}>
+          <h2 className="font-semibold text-ink">Need to cancel?</h2>
+          <p className="mt-1 text-sm text-muted">
+            You can cancel while the order is still pending. Once the station confirms it, it can no
+            longer be cancelled here.
+          </p>
+          <div className="mt-3">
+            <CancelOrderButton orderId={order.id} />
+          </div>
         </section>
       )}
 
