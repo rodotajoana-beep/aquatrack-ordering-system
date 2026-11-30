@@ -19,3 +19,12 @@ export function formatDateTime(iso: string) {
     timeStyle: "short",
   });
 }
+
+
+// For plain dates such as the requested delivery date (YYYY-MM-DD).
+export function formatDate(ymd: string) {
+  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString("en-PH", {
+    timeZone: "UTC",
+    dateStyle: "long",
+  });
+}
