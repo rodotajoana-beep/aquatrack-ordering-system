@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AquaTrack
 
-## Getting Started
+A web-based ordering and delivery tracking system for AquaJ Water Refilling Station, Panabo City. Customers order refills for delivery or pickup, staff process orders and manage the station, and delivery personnel complete deliveries. Final Project for IT 415.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Work in progress. Planned: customer ordering and tracking, staff order processing and inventory, delivery completion, FAQ management with a chatbot, and a sales summary.
+
+## Tech stack
+
+- Next.js (App Router, TypeScript), Tailwind CSS v4, lucide-react
+- Supabase (PostgreSQL, Auth, Row Level Security)
+- GitHub for version control, Vercel for deployment
+
+## Roles
+
+- **Customer:** browse products, place orders, track status, cancel while Pending.
+- **Station Staff:** process orders, assign deliveries, manage products and stock, manage FAQ entries, view sales.
+- **Delivery Personnel:** view assigned deliveries, mark Out for Delivery and Delivered.
+
+## Run locally
+
+1. Install Node.js and clone the repository.
+2. Install dependencies:
+   ```
+   npm install
+   ```
+3. Copy `.env.example` to `.env.local` and fill in your Supabase values (see below).
+4. Start the dev server and open http://localhost:3000:
+   ```
+   npm run dev
+   ```
+
+## Environment variables
+
+| Name                            | Where to find it                 |
+| ------------------------------- | -------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase: Project Settings > API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase: Project Settings > API |
+
+The service role key is never used.
+
+## Database setup
+
+Run `supabase/schema.sql` in the Supabase SQL Editor, then the files in `supabase/migrations/` in order. Order and stock changes go through the functions `place_order`, `change_order_status` and `assign_delivery`.
+
+## Test accounts
+
+New sign-ups are customers. Promote an account in the SQL Editor:
+
+```
+update profiles set role = 'staff' where full_name = 'Test Staff';
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Workflow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Branches: `main` (deployed), `dev` (integration), `feature/*` (one per task). Each feature merges into `dev` through a pull request.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+Deployed on Vercel from GitHub. Set both environment variables in Vercel for Production and Preview, and add the Vercel URL to the redirect URLs in Supabase.
 
-To learn more about Next.js, take a look at the following resources:
+## AI-assisted development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `AI_PROMPTS.md`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Team
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add team member names and roles here.
