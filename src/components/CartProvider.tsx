@@ -7,6 +7,7 @@ type Cart = {
   products: Product[];
   qty: Record<string, number>;
   setQty: (id: string, n: number) => void;
+  clear: () => void;
   itemCount: number;
   subtotal: number;
   addonsUnlocked: boolean;
@@ -31,12 +32,16 @@ export function CartProvider({ products, children }: { products: Product[]; chil
     });
   }
 
+  function clear() {
+    setQtyState({});
+  }
+
   const addonsUnlocked = products.some((p) => p.unlocks_addons && (qty[p.id] ?? 0) > 0);
   const itemCount = Object.values(qty).reduce((a, b) => a + b, 0);
   const subtotal = products.reduce((sum, p) => sum + p.price * (qty[p.id] ?? 0), 0);
 
   return (
-    <CartContext.Provider value={{ products, qty, setQty, itemCount, subtotal, addonsUnlocked }}>
+    <CartContext.Provider value={{ products, qty, setQty, clear, itemCount, subtotal, addonsUnlocked }}>
       {children}
     </CartContext.Provider>
   );
