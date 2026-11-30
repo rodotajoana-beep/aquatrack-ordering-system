@@ -12,9 +12,3 @@ export const DELIVERY_SLOTS = [
   "3:00 PM - 5:00 PM",
 ] as const;
 
-export function formatPeso(amount: number) {
-  return `₱${amount.toLocaleString("en-PH", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}

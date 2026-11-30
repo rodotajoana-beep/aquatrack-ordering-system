@@ -1,10 +1,12 @@
 import { Check, Clock, Package, Truck } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import ProductGrid from "@/components/ProductGrid";
+import { peso } from "@/lib/format";
+import { DELIVERY_FEE } from "@/lib/checkout";
 
 const CHIPS = [
   { icon: Clock, text: "Delivery 8:00 AM – 5:00 PM" },
-  { icon: Truck, text: "Delivery fee ₱30 per order" },
+  { icon: Truck, text: `Delivery fee ${peso(DELIVERY_FEE)} per order` },
   { icon: Package, text: "Pickup available" },
   { icon: Check, text: "Orders confirmed by staff" },
 ];
