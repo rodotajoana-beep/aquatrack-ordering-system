@@ -42,7 +42,7 @@ The service role key is never used.
 
 ## Database setup
 
-Run `supabase/schema.sql` in the Supabase SQL Editor, then the files in `supabase/migrations/` in order. Order and stock changes go through the functions `place_order`, `change_order_status` and `assign_delivery`.
+Run `supabase/schema.sql` in the Supabase SQL Editor of a new project, then `supabase/migrations/002_pricing_and_products.sql` for the product data. Migrations `003` and `004` are already included in `schema.sql` and are kept for history. Order and stock changes go through the functions `place_order`, `change_order_status` and `assign_delivery`.
 
 ## Test accounts
 
