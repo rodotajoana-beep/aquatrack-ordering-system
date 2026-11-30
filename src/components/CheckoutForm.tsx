@@ -9,6 +9,8 @@ import type { OrderType } from "@/lib/orders";
 import { DELIVERY_FEE, DELIVERY_SLOTS } from "@/lib/checkout";
 import { peso } from "@/lib/format";
 
+const CARD = "rounded-2xl border border-line bg-white p-4";
+
 export function CheckoutForm() {
   const router = useRouter();
   const { products, qty, subtotal, clear } = useCart();
@@ -77,11 +79,11 @@ export function CheckoutForm() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
-        <p className="text-gray-700">Your cart is empty.</p>
+      <div className={`${CARD} p-6 text-center`}>
+        <p className="text-ink">Your cart is empty.</p>
         <Link
           href="/customer"
-          className="mt-3 inline-block rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700"
+          className="mt-3 inline-block rounded-lg bg-ocean px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
         >
           Back to products
         </Link>
@@ -90,15 +92,15 @@ export function CheckoutForm() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none";
+    "mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-ocean focus:outline-none";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <section className="rounded-xl border border-gray-200 bg-white p-4">
-        <h2 className="font-semibold text-gray-900">Your cart</h2>
-        <ul className="mt-3 divide-y divide-gray-100">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <section className={CARD}>
+        <h2 className="font-semibold text-ink">Your cart</h2>
+        <ul className="mt-3 divide-y divide-line">
           {items.map((p) => (
-            <li key={p.id} className="flex justify-between py-2 text-sm">
+            <li key={p.id} className="flex justify-between gap-3 py-2 text-sm text-ink">
               <span>
                 {p.name} × {qty[p.id]}
               </span>
@@ -106,14 +108,14 @@ export function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <Link href="/customer" className="mt-2 inline-block text-sm text-sky-700 hover:underline">
+        <Link href="/customer" className="mt-2 inline-block text-sm font-semibold text-ocean hover:underline">
           Change items
         </Link>
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-4">
-        <h2 className="font-semibold text-gray-900">Delivery or pickup</h2>
-        <div className="mt-3 flex gap-4 text-sm">
+      <section className={CARD}>
+        <h2 className="font-semibold text-ink">Delivery or pickup</h2>
+        <div className="mt-3 flex gap-4 text-sm text-ink">
           <label className="flex items-center gap-2">
             <input
               type="radio"
@@ -136,7 +138,7 @@ export function CheckoutForm() {
 
         {isDelivery && (
           <div className="mt-4 space-y-3">
-            <label className="block text-sm">
+            <label className="block text-sm text-muted">
               Address
               <input
                 type="text"
@@ -146,7 +148,7 @@ export function CheckoutForm() {
                 className={inputClass}
               />
             </label>
-            <label className="block text-sm">
+            <label className="block text-sm text-muted">
               Phone number
               <input
                 type="tel"
@@ -156,7 +158,7 @@ export function CheckoutForm() {
                 className={inputClass}
               />
             </label>
-            <label className="block text-sm">
+            <label className="block text-sm text-muted">
               Delivery date
               <input
                 type="date"
@@ -168,7 +170,7 @@ export function CheckoutForm() {
                 className={inputClass}
               />
             </label>
-            <label className="block text-sm">
+            <label className="block text-sm text-muted">
               Time slot
               <select
                 required
@@ -188,20 +190,20 @@ export function CheckoutForm() {
         )}
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
-        <div className="flex justify-between">
+      <section className={`${CARD} text-sm`}>
+        <div className="flex justify-between text-muted">
           <span>Subtotal</span>
           <span>{peso(subtotal)}</span>
         </div>
-        <div className="mt-1 flex justify-between">
+        <div className="mt-1 flex justify-between text-muted">
           <span>Delivery fee</span>
           <span>{isDelivery ? peso(DELIVERY_FEE) : "Free (pickup)"}</span>
         </div>
-        <div className="mt-2 flex justify-between border-t border-gray-100 pt-2 font-semibold">
+        <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold text-ink">
           <span>Total</span>
           <span>{peso(total)}</span>
         </div>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-muted">
           This is a preview. The final amount is confirmed by the system when the order is placed.
         </p>
       </section>
@@ -211,7 +213,7 @@ export function CheckoutForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-sky-600 px-4 py-3 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-lg bg-ocean px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? "Placing order..." : "Place order"}
       </button>
