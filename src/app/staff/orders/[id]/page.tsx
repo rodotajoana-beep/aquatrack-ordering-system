@@ -6,6 +6,7 @@ import Notice from "@/components/Notice";
 import StatusBadge from "@/components/StatusBadge";
 import OrderProgress from "@/components/OrderProgress";
 import StaffOrderActions from "@/components/StaffOrderActions";
+import AssignDeliveryForm from "@/components/AssignDeliveryForm";
 import { STATUS_LABEL, type OrderStatus, type OrderType } from "@/lib/orders";
 import {
   formatDate,
@@ -118,6 +119,19 @@ export default async function StaffOrderDetailPage({
 
   const subtotal = items.reduce((sum, it) => sum + Number(it.unit_price) * it.quantity, 0);
   const isDelivery = order.order_type === "delivery";
+
+  // Only a hint for showing the form. The database allows assign_delivery
+  // in Confirmed or Preparing only.
+  const canAssign =
+    isDelivery && (order.status === "confirmed" || order.status === "preparing");
+  const driversRes = canAssign
+    ? await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .eq("role", "delivery")
+        .order("full_name")
+    : null;
+  const drivers = (driversRes?.data ?? []) as { id: string; full_name: string }[];
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-4 py-10 sm:px-6">
@@ -245,10 +259,21 @@ export default async function StaffOrderDetailPage({
                   <dd className="text-ink">{deliveryPerson?.full_name ?? "Not assigned yet"}</dd>
                 </div>
               </dl>
-              {!delivery.delivery_person_id && (
-                <p className="mt-3 text-xs text-muted">
-                  Assigning a delivery person is added in the next step.
-                </p>
+              {canAssign && (
+                <div className="mt-4 border-t border-line pt-4">
+                  {driversRes?.error ? (
+                    <Notice variant="error">
+                      Could not load the delivery personnel. Please refresh the page.
+                    </Notice>
+                  ) : (
+                    <AssignDeliveryForm
+                      key={delivery.delivery_person_id ?? "none"}
+                      orderId={order.id}
+                      drivers={drivers}
+                      currentId={delivery.delivery_person_id}
+                    />
+                  )}
+                </div>
               )}
             </section>
           )}
