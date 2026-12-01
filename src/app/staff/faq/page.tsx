@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import Notice from "@/components/Notice";
+import FaqDeleteButton from "@/components/FaqDeleteButton";
 import type { FaqEntry } from "@/lib/faq";
 import { formatDateTime } from "@/lib/order-display";
 
@@ -110,6 +111,15 @@ export default async function StaffFaqPage({
             </div>
             <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm text-ink">{e.answer}</p>
             <p className="mt-2 text-xs text-muted">Last updated {formatDateTime(e.updated_at)}</p>
+            <div className="mt-3 flex flex-wrap items-start gap-2 border-t border-line pt-3">
+              <Link
+                href={`/staff/faq/${e.id}`}
+                className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+              >
+                Edit
+              </Link>
+              <FaqDeleteButton faqId={e.id} question={e.question} />
+            </div>
           </li>
         ))}
       </ul>
