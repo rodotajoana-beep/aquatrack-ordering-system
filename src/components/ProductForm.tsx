@@ -41,27 +41,47 @@ export default function ProductForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Only the fields that differ from the loaded product. This way, saving a new price
+  // never writes an old stock number over a newer one.
+  function changedFields(p: Product): Record<string, unknown> {
+    const changes: Record<string, unknown> = {};
+    if (name.trim() !== p.name) changes.name = name;
+    if (description.trim() !== (p.description ?? "")) changes.description = description;
+    if (num(price) !== Number(p.price)) changes.price = num(price);
+    if (num(stock) !== p.stock) changes.stock = num(stock);
+    if (num(sortOrder) !== p.sort_order) changes.sortOrder = num(sortOrder);
+    return changes;
+  }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!product && category === "") {
-      setError("Choose a category.");
-      return;
-    }
-    setBusy(true);
     setError(null);
 
-    const common = {
-      name,
-      description,
-      price: num(price),
-      stock: num(stock),
-      sortOrder: num(sortOrder),
-    };
-    // Category and style are only sent when adding. The API does not allow changing them.
-    const body = product
-      ? common
-      : { ...common, category, containerStyle: style === "" ? null : style };
+    let body: Record<string, unknown>;
+    if (product) {
+      body = changedFields(product);
+      if (Object.keys(body).length === 0) {
+        setError("You have not changed anything.");
+        return;
+      }
+    } else {
+      if (category === "") {
+        setError("Choose a category.");
+        return;
+      }
+      // Category and style are only sent when adding. The API does not allow changing them.
+      body = {
+        name,
+        description,
+        price: num(price),
+        stock: num(stock),
+        sortOrder: num(sortOrder),
+        category,
+        containerStyle: style === "" ? null : style,
+      };
+    }
 
+    setBusy(true);
     try {
       const res = await fetch(product ? `/api/products/${product.id}` : "/api/products", {
         method: product ? "PATCH" : "POST",
