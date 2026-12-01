@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { getApiUser, unauthorized } from "@/lib/api";
 import { createClient } from "@/lib/supabase/server";
 
-// Returns an error response if the caller is not logged-in staff, or null if allowed.
-// RLS still protects the table; this gives a clear message instead of a silent no-op.
-export async function staffOnly(): Promise<NextResponse | null> {
+type ApiUser = NonNullable<Awaited<ReturnType<typeof getApiUser>>>;
+type StaffCheck =
+  | { user: ApiUser; denied: null }
+  | { user: null; denied: NextResponse };
+
+// Checks that the caller is logged-in staff and returns the user, or an error response.
+// RLS still protects the tables; this gives a clear message instead of a silent no-op.
+export async function requireStaff(): Promise<StaffCheck> {
   const user = await getApiUser();
-  if (!user) return unauthorized();
+  if (!user) return { user: null, denied: unauthorized() };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -17,12 +22,24 @@ export async function staffOnly(): Promise<NextResponse | null> {
 
   if (error) {
     console.error("staff check failed:", error);
-    return NextResponse.json({ error: "Could not check your permissions." }, { status: 500 });
+    return {
+      user: null,
+      denied: NextResponse.json({ error: "Could not check your permissions." }, { status: 500 }),
+    };
   }
   if (data?.role !== "staff") {
-    return NextResponse.json({ error: "Only staff can change products." }, { status: 403 });
+    return {
+      user: null,
+      denied: NextResponse.json({ error: "Only staff can make this change." }, { status: 403 }),
+    };
   }
-  return null;
+  return { user, denied: null };
+}
+
+// Returns an error response if the caller is not logged-in staff, or null if allowed.
+export async function staffOnly(): Promise<NextResponse | null> {
+  const { denied } = await requireStaff();
+  return denied;
 }
 
 // Same idea as the orders API: 42501 becomes 403, a failed table rule becomes 400,
