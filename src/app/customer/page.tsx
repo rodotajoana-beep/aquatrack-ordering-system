@@ -5,7 +5,7 @@ import { peso } from "@/lib/format";
 import { DELIVERY_FEE } from "@/lib/checkout";
 
 const CHIPS = [
-  { icon: Clock, text: "Delivery 8:00 AM – 5:00 PM" },
+  { icon: Clock, text: "Delivery 8:00 AM – 12:00 PM and 1:00 – 5:00 PM" },
   { icon: Truck, text: `Delivery fee ${peso(DELIVERY_FEE)} per order` },
   { icon: Package, text: "Pickup available" },
   { icon: Check, text: "Orders confirmed by staff" },
