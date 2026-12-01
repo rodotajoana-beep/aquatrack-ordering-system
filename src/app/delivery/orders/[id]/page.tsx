@@ -5,6 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import Notice from "@/components/Notice";
 import StatusBadge from "@/components/StatusBadge";
 import OrderProgress from "@/components/OrderProgress";
+import DeliveryOrderActions from "@/components/DeliveryOrderActions";
 import { STATUS_LABEL, type OrderStatus, type OrderType } from "@/lib/orders";
 import { formatDate, formatDateTime, shortOrderId } from "@/lib/order-display";
 import { peso } from "@/lib/format";
@@ -117,6 +118,11 @@ export default async function DeliveryOrderDetailPage({
       {order.status === "cancelled" && (
         <Notice variant="info">This order was cancelled by the customer. Do not deliver it.</Notice>
       )}
+
+      <section className={CARD}>
+        <h2 className="mb-3 font-semibold text-ink">Update status</h2>
+        <DeliveryOrderActions key={order.status} orderId={order.id} status={order.status} />
+      </section>
 
       <section className={CARD}>
         <h2 className="font-semibold text-ink">Delivery</h2>
