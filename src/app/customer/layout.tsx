@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CartProvider } from "@/components/CartProvider";
 import CartBar from "@/components/CartBar";
+import ChatWidget from "@/components/ChatWidget";
 import type { Product } from "@/lib/types";
 
 export default async function CustomerLayout({ children }: { children: ReactNode }) {
@@ -18,6 +19,7 @@ export default async function CustomerLayout({ children }: { children: ReactNode
     <CartProvider products={(data ?? []) as Product[]}>
       {children}
       <CartBar />
+      <ChatWidget />
     </CartProvider>
   );
 }
