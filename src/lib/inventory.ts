@@ -1,5 +1,8 @@
-export type ProductCategory = "refill" | "new_with_water" | "new_container" | "addon";
-export type ContainerStyle = "slim" | "round";
+import type { Product, ProductCategory } from "@/lib/types";
+
+// The product types live in src/lib/types.ts. They are re-exported here for the inventory pages.
+export type { ProductCategory };
+export type ContainerStyle = NonNullable<Product["container_style"]>;
 
 export const CATEGORY_LABEL: Record<ProductCategory, string> = {
   refill: "Refill",
