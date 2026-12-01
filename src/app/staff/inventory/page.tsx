@@ -152,6 +152,14 @@ export default async function StaffInventoryPage({
                 </dd>
               </div>
             </dl>
+            <div className="mt-3 border-t border-line pt-3">
+              <Link
+                href={`/staff/inventory/${p.id}`}
+                className="inline-block rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-mist"
+              >
+                Edit
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
