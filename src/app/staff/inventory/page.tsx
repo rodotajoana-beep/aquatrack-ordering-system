@@ -21,6 +21,9 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "all", label: "All" },
 ];
 
+// Same limit the customer catalog uses for its "Low stock" label.
+const LOW_STOCK = 5;
+
 type ProductRow = {
   id: string;
   name: string;
@@ -59,7 +62,18 @@ export default async function StaffInventoryPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-4 py-10 sm:px-6">
-      <PageHeader title="Inventory" description="Products, prices, and stock." />
+      <PageHeader
+        title="Inventory"
+        description="Products, prices, and stock."
+        action={
+          <Link
+            href="/staff/inventory/new"
+            className="rounded-lg bg-ocean px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Add product
+          </Link>
+        }
+      />
 
       <div className="flex flex-wrap gap-2">
         {VIEWS.map((v) => (
@@ -121,8 +135,20 @@ export default async function StaffInventoryPage({
               </div>
               <div>
                 <dt className="text-muted">Available to sell now</dt>
-                <dd className={p.stock === 0 ? "font-semibold text-red-700" : "text-ink"}>
-                  {p.stock === 0 ? "Out of stock" : p.stock}
+                <dd
+                  className={
+                    p.stock === 0
+                      ? "font-semibold text-red-700"
+                      : p.stock <= LOW_STOCK
+                        ? "font-semibold text-amber-700"
+                        : "text-ink"
+                  }
+                >
+                  {p.stock === 0
+                    ? "Out of stock"
+                    : p.stock <= LOW_STOCK
+                      ? `Low stock (${p.stock})`
+                      : p.stock}
                 </dd>
               </div>
             </dl>
