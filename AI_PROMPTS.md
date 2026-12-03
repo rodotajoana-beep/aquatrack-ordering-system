@@ -12,7 +12,7 @@ The full records (prompt, response screenshot, purpose, evaluation and changes m
 | 2   | Frontend (files 1 to 19)                      | Claude chat | November 26 to 28, 2026 |
 | 3   | Page scaffolding                              | Claude chat | November 28 to 30, 2026 |
 | 4   | Debugging (Vercel Internal Server Error)      | Claude chat | November 28, 2026       |
-| 5   | Debugging (Git, pull request, stale cache)    | Claude chat | [November 29, 2026]     |
+| 5   | Debugging (Git, pull request, stale cache)    | Claude chat | November 29, 2026       |
 | 6   | Backend and database (migrations 003 and 004) | Claude chat | November 30, 2026       |
 | 7   | Checkout and customer orders                  | Claude chat | November 30, 2026       |
 | 8   | Staff orders                                  | Claude chat | November 30, 2026       |
