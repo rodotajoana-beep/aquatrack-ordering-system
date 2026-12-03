@@ -135,7 +135,3 @@ Deployed on Vercel from GitHub. Merging into `main` starts a Production build.
 ## AI-assisted development
 
 See `AI_PROMPTS.md`.
-
-## Team
-
-Add team member names and roles here.
