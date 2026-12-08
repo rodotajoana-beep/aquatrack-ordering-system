@@ -104,6 +104,10 @@ export default function ChatWidget() {
             <div ref={endRef} />
           </div>
 
+          <p className="bg-mist px-4 py-2 text-xs text-muted">
+            The chatbot can make mistakes. Staff confirmation is needed for orders.
+          </p>
+
           <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
             <input
               type="text"
