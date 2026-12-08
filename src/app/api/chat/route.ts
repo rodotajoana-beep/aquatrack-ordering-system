@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getApiUser, unauthorized } from "@/lib/api";
 import { createClient } from "@/lib/supabase/server";
+import { askGroq, NOT_SURE } from "@/lib/ai";
 import {
   FALLBACK_ANSWER,
   MAX_PER_MINUTE,
@@ -9,7 +10,9 @@ import {
   type FaqForMatch,
 } from "@/lib/chat";
 
-// POST /api/chat: answers from active, staff-approved FAQ entries only. No AI model.
+// POST /api/chat: the AI (Groq) answers using ONLY active, staff-approved FAQ entries.
+// Only the question and the FAQ text are sent to the AI, never customer details.
+// If the AI is unavailable, we fall back to the normal FAQ matching.
 // Every question and answer is saved in chat_logs for staff to review.
 export async function POST(request: Request) {
   const user = await getApiUser();
@@ -51,9 +54,25 @@ export async function POST(request: Request) {
     console.error("chat faq read failed:", faq.error);
     return NextResponse.json({ error: "Could not answer right now. Please try again." }, { status: 500 });
   }
+  const entries = (faq.data ?? []) as FaqForMatch[];
 
-  const found = findAnswer(parsed.value, (faq.data ?? []) as FaqForMatch[]);
-  const answer = found ?? FALLBACK_ANSWER;
+  let answer: string;
+  let answered: boolean;
+
+  const ai = await askGroq(parsed.value, entries);
+  if (ai === null) {
+    // AI not available (no key, error, or timeout): use the normal FAQ matching.
+    const found = findAnswer(parsed.value, entries);
+    answer = found ?? FALLBACK_ANSWER;
+    answered = found !== null;
+  } else if (ai.includes(NOT_SURE)) {
+    // The answer is not in the approved FAQ: send the customer to staff.
+    answer = FALLBACK_ANSWER;
+    answered = false;
+  } else {
+    answer = ai;
+    answered = true;
+  }
 
   // The log is for staff review. If saving it fails, the customer still gets the answer.
   const { error: logError } = await supabase
@@ -61,5 +80,5 @@ export async function POST(request: Request) {
     .insert({ user_id: user.id, question: parsed.value, answer });
   if (logError) console.error("chat log failed:", logError);
 
-  return NextResponse.json({ answer, answered: found !== null });
+  return NextResponse.json({ answer, answered });
 }
