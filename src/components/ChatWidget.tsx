@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { MessagesSquare, Send, X } from "lucide-react";
+import { MessagesSquare, Phone, Send, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import Notice from "@/components/Notice";
 import { MAX_MESSAGE } from "@/lib/chat";
 
-type Msg = { from: "user" | "bot"; text: string };
+type Msg = { from: "user" | "bot"; text: string; answered?: boolean };
 
 const WELCOME =
   "Hi! I can answer common questions using answers approved by the station staff. Please don't type phone numbers or addresses here.";
+// Station contact shown when the chatbot cannot answer. Change to the real number.
+const STATION_PHONE = "09234435478";
 
 export default function ChatWidget() {
   const { itemCount } = useCart();
@@ -53,7 +55,7 @@ export default function ChatWidget() {
       if (!res.ok || typeof data?.answer !== "string") {
         setError(data?.error ?? "Could not get an answer. Please try again.");
       } else {
-        setMessages((m) => [...m, { from: "bot", text: data.answer }]);
+        setMessages((m) => [...m, { from: "bot", text: data.answer, answered: data.answered !== false }]);
       }
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
@@ -88,15 +90,26 @@ export default function ChatWidget() {
             <p className="rounded-2xl bg-mist px-3 py-2 text-sm text-muted">{WELCOME}</p>
             {messages.map((m, i) => (
               <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <p
-                  className={
-                    m.from === "user"
-                      ? "max-w-[85%] whitespace-pre-line rounded-2xl bg-ocean px-3 py-2 text-sm text-white"
-                      : "max-w-[85%] whitespace-pre-line rounded-2xl bg-mist px-3 py-2 text-sm text-ink"
-                  }
-                >
-                  {m.text}
-                </p>
+                <div className="max-w-[85%]">
+                  <p
+                    className={
+                      m.from === "user"
+                        ? "whitespace-pre-line rounded-2xl bg-ocean px-3 py-2 text-sm text-white"
+                        : "whitespace-pre-line rounded-2xl bg-mist px-3 py-2 text-sm text-ink"
+                    }
+                  >
+                    {m.text}
+                  </p>
+                  {m.from === "bot" && m.answered === false && (
+                    <a
+                      href={`tel:${STATION_PHONE}`}
+                      className="mt-2 inline-flex items-center gap-2 rounded-lg bg-ocean px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+                    >
+                      <Phone size={16} aria-hidden />
+                      Talk to staff · {STATION_PHONE}
+                    </a>
+                  )}
+                </div>
               </div>
             ))}
             {busy && <p className="text-sm text-muted">Looking for an answer...</p>}
